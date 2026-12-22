@@ -1,6 +1,4 @@
-Primera versión de BinGO.
+- Al salir de una sala ya no aparece un aviso que no toca.
+- La web ya no enseña un error al abrirse en algunos navegadores.
 
-- **Crea una sala** y comparte el código con tu familia.
-- **Todos ven a la vez** el número que sale y los que ya han salido.
-- **Juega con tus cartones de papel** o elige uno en la app.
-- **Línea, bingo y revancha** con los mismos jugadores.
+**Cómo actualizar en Android:** descarga `BinGO.apk` e instálalo encima del que tienes.

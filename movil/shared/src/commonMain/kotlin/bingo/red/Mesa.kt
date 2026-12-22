@@ -44,6 +44,7 @@ class Mesa(
     private val azar: Random = AzarSeguro,
 ) {
     private var guardado = almacen.leerGuardado()
+    private var saliendo = false
     private val identidad = Identidad(transporte, claveApi, { guardado.llave }, { llave -> guardar { copy(llave = llave) } })
     private val servidor = Servidor(direccion, transporte, identidad)
 
@@ -98,7 +99,8 @@ class Mesa(
     private fun dejarSala(codigo: String, aviso: String? = null) {
         if (_estado.value.codigo != codigo) return
         guardar { copy(sala = null, marcas = Marcas()) }
-        _estado.update { it.copy(codigo = null, sala = null, conectada = false, marcas = emptySet(), aviso = aviso) }
+        // A quien sale por su cuenta no hay que explicarle por qué está fuera.
+        _estado.update { it.copy(codigo = null, sala = null, conectada = false, marcas = emptySet(), aviso = aviso.takeIf { !saliendo }) }
     }
 
     // ---------- Entrar y salir ----------
@@ -149,15 +151,20 @@ class Mesa(
     suspend fun salir() = hacer {
         val actual = _estado.value
         val codigo = actual.codigo ?: return@hacer
-        when {
-            actual.soyAnfitrion -> servidor.borrar(codigo)
-            actual.miId != null -> try {
-                servidor.borrar(codigo, "jugadores/${actual.miId}")
-            } catch (_: ErrorDeRed) {
-                // Un jugador puede irse aunque no tenga conexión.
+        saliendo = true
+        try {
+            when {
+                actual.soyAnfitrion -> servidor.borrar(codigo)
+                actual.miId != null -> try {
+                    servidor.borrar(codigo, "jugadores/${actual.miId}")
+                } catch (_: ErrorDeRed) {
+                    // Un jugador puede irse aunque no tenga conexión.
+                }
             }
+            dejarSala(codigo)
+        } finally {
+            saliendo = false
         }
-        dejarSala(codigo)
     }
 
     private fun entrar(codigo: String) {

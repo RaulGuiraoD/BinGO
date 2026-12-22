@@ -95,6 +95,7 @@ class MesaTest {
         luis.salir()
         runCurrent()
         assertNull(luis.estado.value.codigo)
+        assertNull(luis.estado.value.aviso)
         assertEquals(listOf("Ana"), ana.estado.value.sala!!.jugadores.map { it.nombre })
     }
 

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.yield
 import kotlinx.serialization.json.*
 
 /** Imita a Firebase en memoria, sin las reglas de seguridad: esas se prueban con servidor/probar_reglas.py. */
@@ -38,7 +39,10 @@ class FirebaseDePrueba {
                 "GET" -> return en(ruta).toString()
                 "PUT" -> raiz.value = raiz.value.con(ruta, valor!!)
                 "PATCH" -> raiz.value = valor!!.jsonObject.entries.fold(raiz.value) { todo, (k, v) -> todo.con("$ruta/$k", v) }
-                "DELETE" -> raiz.value = raiz.value.con(ruta, JsonNull)
+                "DELETE" -> {
+                    raiz.value = raiz.value.con(ruta, JsonNull)
+                    yield() // Como en Firebase, el aviso del cambio puede llegar antes que la respuesta.
+                }
             }
             return ""
         }
