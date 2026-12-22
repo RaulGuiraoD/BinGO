@@ -8,8 +8,8 @@ import kotlin.uuid.Uuid
  * Datos del proyecto de Firebase (ver servidor/README.md). No son secretos: van dentro de cualquier app.
  * Lo que protege las salas son las reglas de servidor/reglas.json.
  */
-const val DIRECCION_SERVIDOR = ""
-const val CLAVE_API = ""
+const val DIRECCION_SERVIDOR = "https://bingo-faa08-default-rtdb.europe-west1.firebasedatabase.app/"
+const val CLAVE_API = "AIzaSyCFQxTvFSBiUEdXS_9mesTYa4d-wRtkDwg"
 
 const val DIRECCION_ALTA = "https://identitytoolkit.googleapis.com/v1/accounts:signUp"
 const val DIRECCION_RENOVAR = "https://securetoken.googleapis.com/v1/token"
