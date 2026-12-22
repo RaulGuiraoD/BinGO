@@ -1,0 +1,6 @@
+<resources>
+    <color name="fondo">#0B4F4A</color>
+    <style name="Tema.Bingo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+</resources>
