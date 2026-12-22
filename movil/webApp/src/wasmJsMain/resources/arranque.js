@@ -27,6 +27,12 @@ window.navegador = {
         if (navigator.share) navigator.share({ text: texto }).catch((error) => { if (error.name !== 'AbortError') copiar(); });
         else copiar();
     },
+    // Colores del estilo elegido en la barra del navegador y en los bordes de la pantalla.
+    pintarFondo(arriba, abajo) {
+        document.querySelector('meta[name="theme-color"]').content = arriba;
+        document.documentElement.style.background = arriba;
+        document.body.style.background = abajo;
+    },
     // Evita que la pantalla se apague durante la partida.
     mantenerEncendida(valor) {
         encendida = valor;
@@ -35,7 +41,8 @@ window.navegador = {
     },
 };
 
-if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
+// Si el navegador no deja guardar la app (por ejemplo, en modo privado), se juega igual.
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // Al escribir encima de un texto seleccionado, Compose puede pedir una selección más larga que el texto
 // que queda. El navegador da error y la app se congela, así que se recorta al largo real.

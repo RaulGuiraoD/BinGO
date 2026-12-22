@@ -8,7 +8,11 @@ private const val POR_FILA = 5
 
 /** Cartón de tres filas. Cada columna es una decena y null es un hueco. */
 data class Carton(val numero: Int, val filas: List<List<Int?>>) {
-    fun faltanParaLinea(bolas: Collection<Int>): Int = filas.minOf { fila -> fila.count { it != null && it !in bolas } }
+    /** La fila a la que menos le falta: es la que se comprueba al cantar línea. */
+    fun mejorFila(bolas: Collection<Int>): List<Int> =
+        filas.map { it.filterNotNull() }.minBy { fila -> fila.count { it !in bolas } }
+
+    fun faltanParaLinea(bolas: Collection<Int>): Int = mejorFila(bolas).count { it !in bolas }
     fun faltanParaBingo(bolas: Collection<Int>): Int = filas.flatten().count { it != null && it !in bolas }
 }
 

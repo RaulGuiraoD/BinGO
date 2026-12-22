@@ -95,6 +95,7 @@ class MesaTest {
         luis.salir()
         runCurrent()
         assertNull(luis.estado.value.codigo)
+        assertNull(luis.estado.value.aviso)
         assertEquals(listOf("Ana"), ana.estado.value.sala!!.jugadores.map { it.nombre })
     }
 
@@ -131,12 +132,14 @@ class MesaTest {
         runCurrent()
         val numero = crearCarton(7, 99).filas[0].firstNotNullOf { it }
         luis.marcar(numero)
+        luis.cambiarAspecto("neon", animaciones = false)
 
         val otraVez = movil(AlmacenDePrueba(almacen.texto))
         runCurrent()
         assertEquals(luis.estado.value.miId, otraVez.estado.value.miId)
         assertEquals(7, otraVez.estado.value.yo?.carton)
         assertEquals(setOf(numero), otraVez.estado.value.marcas)
+        assertEquals("neon" to false, otraVez.estado.value.run { estilo to animaciones })
 
         ana.otraPartida()
         runCurrent()

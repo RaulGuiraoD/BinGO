@@ -1,17 +1,24 @@
 package bingo.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -20,12 +27,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val esquinas = RoundedCornerShape(16.dp)
-
 /** Columna centrada y con desplazamiento que usan todas las pantallas. */
 @Composable
-fun Pantalla(contenido: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+fun Pantalla(desplazamiento: ScrollState = rememberScrollState(), contenido: @Composable ColumnScope.() -> Unit) {
+    Box(Modifier.fillMaxSize().verticalScroll(desplazamiento), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -46,7 +51,15 @@ fun Panel(titulo: String? = null, contenido: @Composable ColumnScope.() -> Unit)
 
 @Composable
 fun BotonPrincipal(texto: String, activo: Boolean = true, modifier: Modifier = Modifier, alPulsar: () -> Unit) {
-    Button(alPulsar, modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = activo, shape = esquinas) {
+    val toque = remember { MutableInteractionSource() }
+    val pulsado by toque.collectIsPressedAsState()
+    val escala by animateFloatAsState(if (pulsado && animado) 0.94f else 1f, spring(dampingRatio = 0.4f, stiffness = 600f))
+    Button(
+        alPulsar, modifier.fillMaxWidth().heightIn(min = 56.dp).graphicsLayer { scaleX = escala; scaleY = escala },
+        enabled = activo, shape = esquinas, interactionSource = toque,
+        // Sobre el fondo de la sala, el gris de Material casi no se ve.
+        colors = ButtonDefaults.buttonColors(disabledContainerColor = estilo.hueco, disabledContentColor = estilo.textoSuave),
+    ) {
         Text(texto, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }

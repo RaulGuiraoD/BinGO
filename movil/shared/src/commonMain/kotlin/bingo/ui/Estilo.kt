@@ -1,5 +1,6 @@
 package bingo.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -8,9 +9,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import bingo.recursos.Res
 import bingo.recursos.outfit_negrita
 import bingo.recursos.outfit_normal
@@ -18,13 +22,19 @@ import bingo.recursos.outfit_semi
 import org.jetbrains.compose.resources.Font
 
 /**
- * Todos los colores de la app. Para añadir un estilo se crea otro [Estilo] y se pasa a [TemaBingo]:
- * las pantallas nunca usan un color directamente.
+ * Aspecto completo de la app: colores, forma de las esquinas y dibujo del fondo. Las pantallas nunca usan un color directamente.
+ * Para añadir un estilo se crea otro en Estilos.kt y se apunta en la lista.
  */
 class Estilo(
+    val id: String,
+    val nombre: String,
+    /** El fondo es claro: la hora y la batería del móvil se ven en oscuro. */
+    val claro: Boolean = false,
     val fondo: Color,
+    val fondoAbajo: Color,
     val sobreFondo: Color,
     val sobreFondoSuave: Color,
+    val titulo: Color,
     val panel: Color,
     val texto: Color,
     val textoSuave: Color,
@@ -33,46 +43,46 @@ class Estilo(
     val sobrePrincipal: Color,
     val aviso: Color,
     val sobreAviso: Color,
-    val error: Color,
+    val bien: Color,
+    val mal: Color,
+    val sobreResultado: Color,
+    val caraBola: Color = Color.White,
+    val textoBola: Color = Color(0xFF14302E),
+    val sobreBola: Color = Color.White,
     /** Un color por decena, como las bolas de un bombo. */
     val bolas: List<Color>,
+    val radio: Dp = 16.dp,
+    val decorado: Decorado = Decorado.NINGUNO,
 ) {
     fun bola(numero: Int): Color = bolas[numero / 10 % bolas.size]
 }
 
-val estiloClasico = Estilo(
-    fondo = Color(0xFF0B4F4A),
-    sobreFondo = Color.White,
-    sobreFondoSuave = Color(0xFFB9DAD5),
-    panel = Color.White,
-    texto = Color(0xFF14302E),
-    textoSuave = Color(0xFF55706D),
-    hueco = Color(0xFFE6EFED),
-    principal = Color(0xFFC8321F),
-    sobrePrincipal = Color.White,
-    aviso = Color(0xFFFFC93C),
-    sobreAviso = Color(0xFF14302E),
-    error = Color(0xFFB3261E),
-    bolas = listOf(
-        Color(0xFFC8321F), Color(0xFF1F6FB2), Color(0xFF2E7D32), Color(0xFF7B3FA0), Color(0xFFB4570A),
-        Color(0xFF00757F), Color(0xFFB02A6B), Color(0xFF4A4FB5), Color(0xFF6B5A00), Color(0xFF3F4A52),
-    ),
-)
+/** Lo que se dibuja detrás de las pantallas (ver Fondo.kt). */
+enum class Decorado { NINGUNO, NIEVE, BOMBILLAS, REJILLA, PUNTOS }
 
-private val LocalEstilo = staticCompositionLocalOf { estiloClasico }
+val LocalEstilo = staticCompositionLocalOf { estilos.first() }
 
 /** Estilo en uso. */
 val estilo: Estilo
     @Composable @ReadOnlyComposable get() = LocalEstilo.current
 
+private val LocalAnimado = staticCompositionLocalOf { true }
+
+/** Si hay que mover las cosas. Se puede quitar en el selector de estilo. */
+val animado: Boolean
+    @Composable @ReadOnlyComposable get() = LocalAnimado.current
+
+val esquinas: Shape
+    @Composable @ReadOnlyComposable get() = RoundedCornerShape(estilo.radio)
+
 @Composable
-fun TemaBingo(elegido: Estilo = estiloClasico, contenido: @Composable () -> Unit) {
+fun TemaBingo(elegido: Estilo, animaciones: Boolean, contenido: @Composable () -> Unit) {
     val outfit = FontFamily(
         Font(Res.font.outfit_normal, FontWeight.Normal),
         Font(Res.font.outfit_semi, FontWeight.SemiBold),
         Font(Res.font.outfit_negrita, FontWeight.Bold),
     )
-    CompositionLocalProvider(LocalEstilo provides elegido) {
+    CompositionLocalProvider(LocalEstilo provides elegido, LocalAnimado provides animaciones) {
         MaterialTheme(
             colorScheme = lightColorScheme(
                 primary = elegido.principal,
@@ -83,7 +93,9 @@ fun TemaBingo(elegido: Estilo = estiloClasico, contenido: @Composable () -> Unit
                 onSurface = elegido.texto,
                 onSurfaceVariant = elegido.textoSuave,
                 surfaceContainerHigh = elegido.panel,
-                error = elegido.error,
+                surfaceContainerHighest = elegido.hueco,
+                outline = elegido.textoSuave,
+                error = elegido.mal,
             ),
             typography = Typography().conLetra(outfit),
             content = contenido,

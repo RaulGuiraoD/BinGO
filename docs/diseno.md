@@ -1,6 +1,6 @@
-# BinGO: diseño de la base del juego
+# BinGO: diseño
 
-Diseño del 22 de diciembre de 2026. Propuesta aprobada por Raúl.
+Diseño del 22 de diciembre de 2026. Propuesta de la base aprobada por Raúl. Los estilos y las animaciones se añadieron después, en la versión 0.2.0.
 
 ## Qué se quiere y por qué
 
@@ -10,11 +10,11 @@ Un bingo para jugar en familia, cada uno con su móvil. Los cartones suelen ser 
 
 - Crear una sala, unirse con un código y ver cada número en todos los móviles al momento.
 - Que sea sencillo: sin cuentas, sin anuncios y con pocas pantallas.
-- Dejar preparado el terreno para animaciones y varios estilos.
+- Que sea visual: animaciones y varios estilos.
 
 **Queda fuera de la base**
 
-- Animaciones, sonido, voz y estilos para elegir.
+- Sonido y voz.
 - Google Play, App Store y dinero o apuestas de cualquier tipo.
 
 **Sería un fracaso si** se repitiera un número, si alguien que no es el anfitrión pudiera sacarlos, o si un móvil viera algo distinto a los demás.
@@ -40,7 +40,7 @@ Un bingo para jugar en familia, cada uno con su móvil. Los cartones suelen ser 
 - Hay una línea por partida. El anfitrión puede anularla si se equivoca.
 - El bingo admite varios ganadores a la vez y termina la partida.
 - El cartón de la app tiene 15 números en tres filas. Su número lo identifica: con el mismo número y las mismas reglas sale siempre el mismo cartón.
-- El cartón de la app se marca a mano, como el de papel. Cuando alguien canta, el anfitrión ve si es correcto.
+- El cartón de la app se marca a mano, como el de papel. Cuando alguien canta, todos ven la comprobación y el anfitrión decide. Solo él puede quitar un cante.
 - El cartón no se puede cambiar con la partida en marcha.
 - Si el anfitrión sale, se cierra la sala. Si solo pierde la conexión, puede volver.
 
@@ -49,8 +49,18 @@ Un bingo para jugar en familia, cada uno con su móvil. Los cartones suelen ser 
 - `movil/shared`: reglas (`datos`), conexión (`red`) y pantallas (`ui`), comunes a Android y web.
 - `movil/androidApp` y `movil/webApp`: lo mínimo para arrancar en cada sitio.
 - `servidor`: reglas de seguridad de Firebase.
-- Los colores están en `ui/Estilo.kt`. Añadir un estilo será añadir otra lista de colores.
-- La bola que acaba de salir está sola en `ui/Bola.kt`: ahí irá la animación.
+
+### Estilos
+
+- Cada estilo de `ui/Estilos.kt` reúne colores, esquinas y dibujo del fondo. Para añadir uno se crea ahí y se apunta en la lista; una prueba comprueba que sus textos se lean bien.
+- Se guarda en cada móvil y no se comparte con la sala.
+
+### Animaciones
+
+- **No pasan por el servidor.** Cada móvil compara la sala de antes con la de ahora (`datos/Sucesos.kt`) y deduce qué ha pasado: si un cante desaparece sin premio, no era correcto.
+- **Solo adornan.** Nunca bloquean los botones ni retrasan el juego: si sale otra bola a mitad de un vuelo, la anterior se coloca al momento.
+- Al entrar en una sala empezada no se repite lo que ya ha pasado.
+- Se pueden quitar en el selector de estilo. No hay destellos.
 
 ### Datos de una sala
 
