@@ -1,0 +1,67 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$codigo": {
+        ".read": "auth != null && $codigo.matches(/^[A-Z2-9]{6}$/) && (!data.exists() || data.child('info/creadaEn').val() > now - 86400000)",
+        ".write": "auth != null && $codigo.matches(/^[A-Z2-9]{6}$/) && ((newData.exists() && newData.child('info/anfitrion').val() === auth.uid && (!data.exists() || data.child('info/creadaEn').val() < now - 86400000)) || (!newData.exists() && data.child('info/anfitrion').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['info', 'jugadores'])",
+        "info": {
+          ".write": "auth != null && newData.exists() && data.child('anfitrion').val() === auth.uid",
+          ".validate": "newData.hasChildren(['anfitrion', 'creadaEn', 'maximo', 'partida', 'estado'])",
+          "anfitrion": { ".validate": "newData.val() === auth.uid" },
+          "creadaEn": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+          "maximo": { ".validate": "newData.val() === 90 || newData.val() === 99" },
+          "partida": { ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === data.val() || newData.val() === data.val() + 1)" },
+          "estado": { ".validate": "newData.val() === 'espera' || newData.val() === 'jugando' || newData.val() === 'terminada'" },
+          "$otro": { ".validate": false }
+        },
+        "jugadores": {
+          "$id": {
+            ".write": "auth != null && data.parent().parent().child('info').exists() && (auth.uid === $id || data.parent().parent().child('info/anfitrion').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['nombre', 'entrada']) && (newData.parent().parent().child('info/estado').val() !== 'jugando' || newData.child('carton').val() === data.child('carton').val())",
+            "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+            "entrada": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+            "carton": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 === 0" },
+            "aMano": { ".validate": "newData.val() === true && newData.parent().parent().parent().child('info/anfitrion').val() === auth.uid" },
+            "$otro": { ".validate": false }
+          }
+        },
+        "bolas": {
+          ".write": "auth != null && data.parent().child('info/anfitrion').val() === auth.uid && !newData.exists() && newData.parent().child('info/partida').val() === data.parent().child('info/partida').val() + 1",
+          "$bola": {
+            ".write": "auth != null && data.parent().parent().child('info/anfitrion').val() === auth.uid && data.parent().parent().child('info/estado').val() === 'jugando' && !data.exists() && newData.exists()",
+            ".validate": "newData.val() === now && $bola.matches(/^n[1-9][0-9]?$/) && (newData.parent().parent().child('info/maximo').val() === 99 || $bola.matches(/^n([1-9]|[1-8][0-9]|90)$/))"
+          }
+        },
+        "cantes": {
+          ".write": "auth != null && data.parent().child('info/anfitrion').val() === auth.uid && !newData.exists()",
+          "$id": {
+            ".write": "auth != null && ((auth.uid === $id && data.parent().parent().child('info/estado').val() === 'jugando' && data.parent().parent().child('jugadores').child($id).exists()) || (!newData.exists() && data.parent().parent().child('info/anfitrion').val() === auth.uid))",
+            ".validate": "newData.val() === 'linea' || newData.val() === 'bingo'"
+          }
+        },
+        "premios": {
+          ".write": "auth != null && data.parent().child('info/anfitrion').val() === auth.uid",
+          "linea": {
+            ".validate": "newData.hasChildren(['jugador', 'nombre'])",
+            "jugador": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "nombre": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "$otro": { ".validate": false }
+          },
+          "bingo": {
+            "$id": {
+              ".validate": "newData.hasChildren(['nombre', 'carton'])",
+              "nombre": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "carton": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+              "$otro": { ".validate": false }
+            }
+          },
+          "$otro": { ".validate": false }
+        },
+        "$otro": { ".validate": false }
+      }
+    }
+  }
+}
