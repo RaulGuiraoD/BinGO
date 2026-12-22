@@ -16,6 +16,7 @@ import bingo.AlmacenAndroid
 import bingo.red.Mesa
 import bingo.red.TransporteAndroid
 import bingo.ui.App
+import bingo.ui.Estilo
 import kotlinx.coroutines.launch
 
 /** La mesa es única mientras la app vive, aunque la pantalla se gire o se recree. */
@@ -25,18 +26,23 @@ class BingoApp : Application() {
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        val oscuro = SystemBarStyle.dark(Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = oscuro, navigationBarStyle = oscuro)
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val mesa = (application as BingoApp).mesa
         // Solo con la app a la vista: al volver se conecta de nuevo y recibe lo que haya cambiado.
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { mesa.sincronizar() } }
-        setContent { App(mesa, ::compartir, ::mantenerEncendida) }
+        setContent { App(mesa, ::compartir, ::mantenerEncendida, ::pintarBarras) }
     }
 
     private fun compartir(texto: String) {
         val envio = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto)
         startActivity(Intent.createChooser(envio, null))
+    }
+
+    /** Con fondo claro, la hora y la batería se ven en oscuro. */
+    private fun pintarBarras(estilo: Estilo) {
+        val barras = if (estilo.claro) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(barras, barras)
     }
 
     private fun mantenerEncendida(encendida: Boolean) {

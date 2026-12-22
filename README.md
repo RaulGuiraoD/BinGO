@@ -19,15 +19,17 @@ Para compartirla, envía la [página de instalación](https://raulguiraod.github
 1. El anfitrión escribe su nombre, elige números hasta el 99 o hasta el 90 y pulsa **Crear sala**.
 2. Los demás entran con el código de 6 caracteres.
 3. El anfitrión pulsa **Sacar número**. El tablero enseña los que han salido y los que faltan.
-4. Cuando alguien canta, el anfitrión marca la línea o el bingo y el cartón ganador.
+4. Cuando alguien canta, todos ven cómo se comprueba su cartón y el anfitrión decide si es correcto.
 5. **Jugar otra vez** repite con los mismos jugadores y reglas. Si el anfitrión sale, se cierra la sala.
 
 ## Qué hace
 
 - **Números al azar y sin repetir.** El servidor rechaza un número que ya ha salido.
 - **Todos a la vez.** Cada número aparece en todos los móviles al momento.
-- **Cartones de papel o de la app.** Los de la app se marcan tocando, y al cantar el anfitrión ve si son correctos.
+- **Cartones de papel o de la app.** Los de la app se marcan tocando, y al cantar se comprueban solos.
 - **También para quien no tiene móvil.** El anfitrión lo añade a mano y puede ganar como los demás.
+- **Cinco estilos.** Clásico, Navidad, Verbena, Neón y Papel. Cada móvil elige el suyo.
+- **Animada.** La bola cae y vuela al tablero, los cartones se comprueban número a número y hay confeti para quien gana. Se puede quitar.
 - **Si se corta la conexión,** se vuelve a la misma partida.
 
 ## Cómo está hecha

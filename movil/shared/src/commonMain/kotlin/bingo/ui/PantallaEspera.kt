@@ -36,7 +36,7 @@ fun PantallaEspera(
     else Text("Esperando a que el anfitrión empiece la partida.", color = estilo.sobreFondo)
 
     Panel("Jugadores (${sala.jugadores.size})") {
-        Column { sala.jugadores.forEach { FilaJugador(it, sala, estado, quitarJugador) } }
+        Column { sala.jugadores.forEach { key(it.id) { FilaJugador(it, sala, estado, quitarJugador) } } }
         if (estado.soyAnfitrion) {
             var nuevo by rememberSaveable { mutableStateOf("") }
             CampoTexto(nuevo, "Añadir a alguien sin móvil") { nuevo = it.take(LARGO_NOMBRE) }
@@ -52,7 +52,7 @@ fun PantallaEspera(
 
 @Composable
 private fun FilaJugador(jugador: Jugador, sala: Sala, estado: EstadoMesa, quitar: (Jugador) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.alAparecer().fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
                 if (jugador.id == estado.miId) "${jugador.nombre} (tú)" else jugador.nombre,

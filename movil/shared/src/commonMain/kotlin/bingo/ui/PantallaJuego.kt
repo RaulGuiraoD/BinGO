@@ -1,18 +1,30 @@
 package bingo.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bingo.datos.*
 import bingo.red.EstadoMesa
+import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.sin
 
 /** La partida. El anfitrión tiene los botones de sacar número, línea y bingo; los demás, los de cantar. */
 @Composable
@@ -31,29 +43,58 @@ fun PantallaJuego(
     var dandoBingo by remember { mutableStateOf(false) }
     val libre = !estado.ocupado
 
+    // Los cantes salen arriba: si alguien canta, se sube para verlos.
+    val desplazamiento = rememberScrollState()
+    LaunchedEffect(sala.cantes) { if (sala.cantes.isNotEmpty()) desplazamiento.animateScrollTo(0) }
+
+    // Una bola nueva cae arriba y luego vuela a su hueco: hasta que llega, el tablero no la da por salida.
+    val sitios = remember { Sitios() }
+    val vuelo = remember { Animatable(0f) }
+    var colocadas by remember { mutableIntStateOf(sala.bolas.size) }
+    val conMovimiento = animado
+    LaunchedEffect(sala.bolas.size) {
+        if (conMovimiento && sala.bolas.size > colocadas) {
+            colocadas = sala.bolas.size - 1
+            vuelo.snapTo(0f)
+            delay(900)
+            vuelo.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
+        }
+        colocadas = sala.bolas.size
+    }
+    val enCamino = sala.bolas.lastOrNull()?.takeIf { colocadas < sala.bolas.size }
+
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            Pantalla {
+        Box(Modifier.weight(1f).clipToBounds().onGloballyPositioned { sitios.raiz = it }) {
+            Pantalla(desplazamiento) {
                 sala.cantes.forEach { (id, cante) ->
-                    sala.jugador(id)?.let { AvisoCante(estado, sala, it, cante) { descartar(id) } }
+                    sala.jugador(id)?.let { jugador ->
+                        key(id, cante) {
+                            PanelCante(
+                                estado, sala, jugador, cante,
+                                // Con el bingo se abre el diálogo: puede haber más ganadores y hay que apuntar el cartón.
+                                correcto = { if (cante == Cante.LINEA) darLinea(jugador) else dandoBingo = true },
+                                incorrecto = { descartar(id) },
+                            )
+                        }
+                    }
                 }
-                UltimasBolas(sala.bolas)
+                UltimasBolas(sala.bolas, Modifier.onGloballyPositioned { sitios.bola = it })
                 if (sala.linea != null) {
-                    Text(
-                        "Línea de ${sala.linea}", Modifier.fillMaxWidth(), color = estilo.aviso,
-                        fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                    )
+                    Surface(Modifier.align(Alignment.CenterHorizontally).alAparecer(), shape = CircleShape, color = estilo.aviso, contentColor = estilo.sobreAviso) {
+                        Text("Línea de ${sala.linea}", Modifier.padding(20.dp, 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
                 estado.yo?.carton?.let { numero ->
                     Panel("Tu cartón, el $numero") {
-                        VistaCarton(remember(numero, sala.maximo) { crearCarton(numero, sala.maximo) }, estado.marcas, marcar)
+                        VistaCarton(remember(numero, sala.maximo) { crearCarton(numero, sala.maximo) }, estado.marcas, alMarcar = marcar)
                     }
                 }
-                Tablero(sala.bolas, sala.maximo)
+                Tablero(sala.bolas.take(colocadas), sala.maximo, enCamino) { sitios.hueco = it }
                 if (estado.soyAnfitrion && sala.linea != null) {
                     BotonSecundario("Anular la línea", Modifier.fillMaxWidth(), libre, sobreFondo = true, alPulsar = anularLinea)
                 }
             }
+            if (enCamino != null) BolaEnVuelo(enCamino, { vuelo.value }, sitios)
         }
 
         // Los botones se quedan abajo, siempre a mano.
@@ -61,19 +102,20 @@ fun PantallaJuego(
             Modifier.align(Alignment.CenterHorizontally).widthIn(max = 560.dp).fillMaxWidth().padding(16.dp, 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // No se apagan mientras contesta el servidor, para que no parpadeen: Mesa ya ignora la segunda pulsación.
             val hayBolas = sala.bolas.isNotEmpty()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (estado.soyAnfitrion) {
-                    BotonSecundario("Línea", Modifier.weight(1f), libre && hayBolas && sala.linea == null, true) { dandoLinea = true }
-                    BotonSecundario("Bingo", Modifier.weight(1f), libre && hayBolas, true) { dandoBingo = true }
+                    BotonSecundario("Línea", Modifier.weight(1f), hayBolas && sala.linea == null, true) { dandoLinea = true }
+                    BotonSecundario("Bingo", Modifier.weight(1f), hayBolas, true) { dandoBingo = true }
                 } else {
-                    BotonSecundario("Cantar línea", Modifier.weight(1f), libre && hayBolas && sala.linea == null, true) { cantar(Cante.LINEA) }
-                    BotonSecundario("Cantar bingo", Modifier.weight(1f), libre && hayBolas, true) { cantar(Cante.BINGO) }
+                    BotonSecundario("Cantar línea", Modifier.weight(1f), hayBolas && sala.linea == null, true) { cantar(Cante.LINEA) }
+                    BotonSecundario("Cantar bingo", Modifier.weight(1f), hayBolas, true) { cantar(Cante.BINGO) }
                 }
             }
             if (estado.soyAnfitrion) {
                 val quedan = sala.bolas.size < sala.maximo
-                BotonPrincipal(if (quedan) "Sacar número" else "No quedan números", libre && quedan && estado.conectada, alPulsar = sacarNumero)
+                BotonPrincipal(if (quedan) "Sacar número" else "No quedan números", quedan && estado.conectada, alPulsar = sacarNumero)
             }
         }
     }
@@ -82,21 +124,35 @@ fun PantallaJuego(
     if (dandoBingo) DialogoBingo(sala, darBingo) { dandoBingo = false }
 }
 
-/** Todos ven quién canta. El anfitrión ve además si el cartón es correcto. */
+/** La bola que va de su sitio, arriba, a su hueco del tablero. Se calcula en cada fotograma por si se mueve la pantalla. */
 @Composable
-private fun AvisoCante(estado: EstadoMesa, sala: Sala, jugador: Jugador, cante: Cante, descartar: () -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = esquinas, color = estilo.aviso, contentColor = estilo.sobreAviso) {
-        Row(Modifier.padding(16.dp, 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("${jugador.nombre} canta ${if (cante == Cante.LINEA) "línea" else "bingo"}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                if (estado.soyAnfitrion) Text(comprobarCante(sala, jugador, cante))
-            }
-            if (estado.soyAnfitrion || jugador.id == estado.miId) {
-                TextButton(descartar, enabled = !estado.ocupado, colors = ButtonDefaults.textButtonColors(contentColor = estilo.sobreAviso)) {
-                    Text("Descartar")
-                }
-            }
-        }
+private fun BolaEnVuelo(numero: Int, avance: () -> Float, sitios: Sitios) = Bola(numero, TAMANO_BOLA, Modifier.graphicsLayer {
+    val desde = sitios.centro(sitios.bola)
+    val hasta = sitios.centro(sitios.hueco)
+    val t = avance()
+    if (desde == null || hasta == null || t == 0f) {
+        alpha = 0f
+        return@graphicsLayer
+    }
+    val punto = lerp(desde, hasta, t)
+    val escala = 1 + ((sitios.hueco?.size?.width ?: 0) / size.width - 1) * t
+    translationX = punto.x - size.width / 2
+    translationY = punto.y - size.height / 2 - sin(t * PI.toFloat()) * 50.dp.toPx()
+    scaleX = escala
+    scaleY = escala
+    rotationZ = 360 * t
+})
+
+/** Dónde está cada cosa en la pantalla. No es un estado: solo se lee al dibujar. */
+private class Sitios {
+    var raiz: LayoutCoordinates? = null
+    var bola: LayoutCoordinates? = null
+    var hueco: LayoutCoordinates? = null
+
+    fun centro(sitio: LayoutCoordinates?): Offset? {
+        val base = raiz?.takeIf { it.isAttached } ?: return null
+        if (sitio == null || !sitio.isAttached) return null
+        return base.localPositionOf(sitio, Offset(sitio.size.width / 2f, sitio.size.height / 2f))
     }
 }
 

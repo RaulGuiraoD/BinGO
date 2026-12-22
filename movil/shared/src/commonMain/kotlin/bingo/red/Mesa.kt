@@ -30,6 +30,8 @@ data class EstadoMesa(
     val ocupado: Boolean = false,
     val marcas: Set<Int> = emptySet(),
     val aviso: String? = null,
+    val estilo: String = "",
+    val animaciones: Boolean = true,
 ) {
     val soyAnfitrion: Boolean get() = sala != null && sala.anfitrion == miId
     val yo: Jugador? get() = sala?.jugador(miId)
@@ -48,7 +50,9 @@ class Mesa(
     private val identidad = Identidad(transporte, claveApi, { guardado.llave }, { llave -> guardar { copy(llave = llave) } })
     private val servidor = Servidor(direccion, transporte, identidad)
 
-    private val _estado = MutableStateFlow(EstadoMesa(nombre = guardado.nombre, codigo = guardado.sala))
+    private val _estado = MutableStateFlow(
+        EstadoMesa(nombre = guardado.nombre, codigo = guardado.sala, estilo = guardado.estilo, animaciones = guardado.animaciones),
+    )
     val estado: StateFlow<EstadoMesa> = _estado.asStateFlow()
 
     // ---------- Conexión ----------
@@ -281,6 +285,12 @@ class Mesa(
     }
 
     // ---------- Común ----------
+
+    /** El aspecto es de cada móvil: no se comparte con la sala. */
+    fun cambiarAspecto(estilo: String, animaciones: Boolean) {
+        guardar { copy(estilo = estilo, animaciones = animaciones) }
+        _estado.update { it.copy(estilo = estilo, animaciones = animaciones) }
+    }
 
     fun avisoVisto() = _estado.update { it.copy(aviso = null) }
 
