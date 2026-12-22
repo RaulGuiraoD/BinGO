@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- La web solo puede ejecutar su propio código y hablar con Firebase. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>BinGO</title>
+    <meta name="description" content="El bingo de la familia: crea una sala y juega con tus cartones.">
+    <meta name="theme-color" content="#0b4f4a">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icono-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="BinGO">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #0b4f4a; }
+        #app { position: fixed; inset: 0; }
+        #carga {
+            position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 16px; padding: 24px; text-align: center;
+            font: 16px system-ui, sans-serif; color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div id="carga" role="status">
+        <img src="icono-192.png" width="120" height="120" alt="">
+        <span id="carga-texto">Abriendo BinGO…</span>
+    </div>
+    <div id="app"></div>
+    <script src="arranque.js"></script>
+    <script src="bingo.js"></script>
+</body>
+</html>
