@@ -13,6 +13,8 @@ data class Guardado(
     val marcas: Marcas = Marcas(),
     val estilo: String = "",
     val animaciones: Boolean = true,
+    /** null mientras no se haya tocado el ajuste. */
+    val sonido: Boolean? = null,
 )
 
 /** Números tachados en el cartón de la app. Solo valen para esa partida y ese cartón. */

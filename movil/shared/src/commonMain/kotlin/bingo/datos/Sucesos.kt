@@ -27,3 +27,10 @@ fun sucesos(antes: Sala, ahora: Sala): List<Suceso> {
         }
     }
 }
+
+/** El número que acaba de salir, o null. Al entrar en una sala o al empezar otra partida no hay ninguno. */
+fun bolaRecienSalida(antes: Sala?, ahora: Sala?): Int? {
+    if (antes == null || ahora == null || ahora.estado != Estado.JUGANDO) return null
+    if (antes.codigo != ahora.codigo || antes.partida != ahora.partida) return null
+    return ahora.bolas.lastOrNull()?.takeIf { it !in antes.bolas }
+}

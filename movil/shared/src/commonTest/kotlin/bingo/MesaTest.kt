@@ -174,4 +174,21 @@ class MesaTest {
         assertTrue(luis.estado.value.conectada)
         assertNotNull(luis.estado.value.sala)
     }
+
+    @Test
+    fun deEntradaSoloSuenaElMovilDelAnfitrion() = runTest {
+        val almacen = AlmacenDePrueba()
+        val (ana, luis) = dosJugadores(luis = movil(almacen))
+        assertTrue(ana.estado.value.sonido)
+        assertFalse(luis.estado.value.sonido)
+
+        // Cada móvil puede cambiarlo y se recuerda.
+        luis.cambiarSonido(true)
+        ana.cambiarSonido(false)
+        assertTrue(luis.estado.value.sonido)
+        assertFalse(ana.estado.value.sonido)
+        val otraVez = movil(AlmacenDePrueba(almacen.texto))
+        runCurrent()
+        assertTrue(otraVez.estado.value.sonido)
+    }
 }

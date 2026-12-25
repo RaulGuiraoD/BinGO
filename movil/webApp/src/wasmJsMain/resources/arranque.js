@@ -20,7 +20,25 @@ async function pedirBloqueo() {
 }
 document.addEventListener('visibilitychange', pedirBloqueo);
 
+// En el iPhone, el navegador solo deja hablar después de haberlo hecho una vez al tocar la pantalla.
+// Se dice un texto vacío con el primer toque, y así luego suenan los números que llegan solos.
+function prepararVoz() {
+    window.speechSynthesis?.speak(new SpeechSynthesisUtterance(''));
+}
+for (const toque of ['pointerup', 'touchend', 'keydown']) {
+    window.addEventListener(toque, prepararVoz, { capture: true, once: true });
+}
+
 window.navegador = {
+    // Lee en voz alta, en español. Si sale otro número antes de terminar, se corta el anterior.
+    decir(texto) {
+        if (!window.speechSynthesis) return;
+        const frase = new SpeechSynthesisUtterance(texto);
+        frase.lang = 'es-ES';
+        frase.voice = speechSynthesis.getVoices().find((voz) => voz.lang.replace('_', '-') === 'es-ES') ?? null;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(frase);
+    },
     // Menú de compartir del móvil. En un ordenador sin él, copia el texto.
     compartir(texto) {
         const copiar = () => navigator.clipboard?.writeText(texto).then(() => alert('Copiado. Ya puedes pegarlo en un mensaje.'));

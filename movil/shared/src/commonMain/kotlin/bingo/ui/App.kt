@@ -21,10 +21,11 @@ private const val PAGINA_INSTALAR = "https://raulguiraod.github.io/BinGO/instala
 /**
  * La pantalla que se ve depende solo del estado de la sala, así todos los móviles cambian a la vez.
  * [pintarBarras] ajusta lo que rodea a la app: la barra de la hora en Android y el navegador en la web.
+ * [decir] lee un texto en voz alta.
  * [compartir] abre el menú de compartir del móvil. [mantenerEncendida] evita que se apague durante la partida.
  */
 @Composable
-fun App(mesa: Mesa, compartir: (String) -> Unit, mantenerEncendida: (Boolean) -> Unit, pintarBarras: (Estilo) -> Unit) {
+fun App(mesa: Mesa, decir: (String) -> Unit, compartir: (String) -> Unit, mantenerEncendida: (Boolean) -> Unit, pintarBarras: (Estilo) -> Unit) {
     val estado by mesa.estado.collectAsState()
     val alcance = rememberCoroutineScope()
     val avisos = remember { SnackbarHostState() }
@@ -104,9 +105,12 @@ fun App(mesa: Mesa, compartir: (String) -> Unit, mantenerEncendida: (Boolean) ->
                 }
             }
             Anuncios(sala)
+            VozDeLasBolas(sala, estado.sonido, decir)
         }
 
-        if (eligiendoEstilo) SelectorEstilo(elegido, estado.animaciones, mesa::cambiarAspecto) { eligiendoEstilo = false }
+        if (eligiendoEstilo) {
+            SelectorEstilo(elegido, estado.animaciones, estado.sonido, mesa::cambiarAspecto, mesa::cambiarSonido) { eligiendoEstilo = false }
+        }
         if (saliendo && enSala) {
             Confirmacion(
                 "¿Salir de la sala?",
