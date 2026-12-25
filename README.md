@@ -29,6 +29,7 @@ Para compartirla, envía la [página de instalación](https://raulguiraod.github
 - **Cartones de papel o de la app.** Los de la app se marcan tocando, y al cantar se comprueban solos.
 - **También para quien no tiene móvil.** El anfitrión lo añade a mano y puede ganar como los demás.
 - **Cinco estilos.** Clásico, Navidad, Verbena, Neón y Papel. Cada móvil elige el suyo.
+- **Con voz.** El móvil del anfitrión canta cada número. Se puede activar o quitar en cada móvil.
 - **Animada.** La bola cae y vuela al tablero, los cartones se comprueban número a número y hay confeti para quien gana. Se puede quitar.
 - **Si se corta la conexión,** se vuelve a la misma partida.
 

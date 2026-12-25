@@ -12,6 +12,7 @@ import bingo.ui.App
 
 // Las funciones de "navegador" están en arranque.js.
 private fun quitarPantallaDeCarga(): Unit = js("{ document.getElementById('carga')?.remove(); }")
+private fun decir(texto: String): Unit = js("{ navegador.decir(texto); }")
 private fun compartir(texto: String): Unit = js("{ navegador.compartir(texto); }")
 private fun mantenerEncendida(encendida: Boolean): Unit = js("{ navegador.mantenerEncendida(encendida); }")
 private fun pintarFondo(arriba: String, abajo: String): Unit = js("{ navegador.pintarFondo(arriba, abajo); }")
@@ -24,6 +25,6 @@ fun main() {
     ComposeViewport("app") {
         LaunchedEffect(Unit) { quitarPantallaDeCarga() }
         LaunchedEffect(Unit) { mesa.sincronizar() }
-        App(mesa, ::compartir, ::mantenerEncendida) { pintarFondo(it.fondo.hex(), it.fondoAbajo.hex()) }
+        App(mesa, ::decir, ::compartir, ::mantenerEncendida) { pintarFondo(it.fondo.hex(), it.fondoAbajo.hex()) }
     }
 }

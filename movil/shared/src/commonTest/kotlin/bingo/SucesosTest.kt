@@ -41,4 +41,20 @@ class SucesosTest {
         assertEquals(emptyList(), sucesos(cantada, sala.copy(partida = 2)))
         assertEquals(emptyList(), sucesos(cantada, sala.copy(codigo = "ZZZZZZ")))
     }
+
+    @Test
+    fun soloSeCantaElNumeroQueAcabaDeSalir() {
+        val una = sala.copy(bolas = listOf(5))
+        val dos = sala.copy(bolas = listOf(5, 42))
+        assertEquals(5, bolaRecienSalida(sala, una))
+        assertEquals(42, bolaRecienSalida(una, dos))
+        // Cambia otra cosa: no se repite el número.
+        assertEquals(null, bolaRecienSalida(dos, dos.copy(cantes = mapOf("b" to Cante.LINEA))))
+        // Al entrar en una sala o empezar de nuevo no se canta lo anterior.
+        assertEquals(null, bolaRecienSalida(null, dos))
+        assertEquals(null, bolaRecienSalida(dos, null))
+        assertEquals(null, bolaRecienSalida(sala.copy(codigo = "ZZZZZZ"), dos))
+        assertEquals(null, bolaRecienSalida(dos, sala.copy(partida = 2, bolas = listOf(1, 2, 3))))
+        assertEquals(null, bolaRecienSalida(una, dos.copy(estado = Estado.ESPERA)))
+    }
 }

@@ -22,7 +22,14 @@ import androidx.compose.ui.unit.sp
 
 /** Cada estilo se enseña con sus propios colores y se aplica al tocarlo. */
 @Composable
-fun SelectorEstilo(actual: Estilo, animaciones: Boolean, cambiar: (String, Boolean) -> Unit, cerrar: () -> Unit) = AlertDialog(
+fun SelectorEstilo(
+    actual: Estilo,
+    animaciones: Boolean,
+    sonido: Boolean,
+    cambiar: (String, Boolean) -> Unit,
+    cambiarSonido: (Boolean) -> Unit,
+    cerrar: () -> Unit,
+) = AlertDialog(
     onDismissRequest = cerrar,
     title = { Text("Estilo", fontWeight = FontWeight.Bold) },
     text = {
@@ -47,14 +54,18 @@ fun SelectorEstilo(actual: Estilo, animaciones: Boolean, cambiar: (String, Boole
                     }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().clip(esquinas).toggleable(animaciones, role = Role.Switch) { cambiar(actual.id, it) }.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Animaciones", Modifier.weight(1f), color = estilo.texto, fontWeight = FontWeight.SemiBold)
-                Switch(animaciones, null)
-            }
+            Ajuste("Animaciones", animaciones) { cambiar(actual.id, it) }
+            Ajuste("Cantar los números en voz alta", sonido, cambiarSonido)
         }
     },
     confirmButton = { TextButton(cerrar) { Text("Listo") } },
 )
+
+@Composable
+private fun Ajuste(texto: String, activo: Boolean, cambiar: (Boolean) -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(esquinas).toggleable(activo, role = Role.Switch, onValueChange = cambiar).padding(vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+) {
+    Text(texto, Modifier.weight(1f), color = estilo.texto, fontWeight = FontWeight.SemiBold)
+    Switch(activo, null)
+}

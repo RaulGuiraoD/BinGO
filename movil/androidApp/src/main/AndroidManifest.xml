@@ -3,6 +3,13 @@
     <!-- Para hablar con la sala. Es el único permiso. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Para encontrar la voz del móvil, que canta los números (necesario desde Android 11). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- Sin copias de seguridad: la identidad del móvil no debe salir de él. Y solo conexiones cifradas. -->
     <application
         android:name=".BingoApp"

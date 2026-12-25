@@ -14,7 +14,7 @@ Un bingo para jugar en familia, cada uno con su móvil. Los cartones suelen ser 
 
 **Queda fuera de la base**
 
-- Sonido y voz.
+- Sonido y voz. (La voz que canta los números se añadió en la versión 0.3.0.)
 - Google Play, App Store y dinero o apuestas de cualquier tipo.
 
 **Sería un fracaso si** se repitiera un número, si alguien que no es el anfitrión pudiera sacarlos, o si un móvil viera algo distinto a los demás.
@@ -61,6 +61,12 @@ Un bingo para jugar en familia, cada uno con su móvil. Los cartones suelen ser 
 - **Solo adornan.** Nunca bloquean los botones ni retrasan el juego: si sale otra bola a mitad de un vuelo, la anterior se coloca al momento.
 - Al entrar en una sala empezada no se repite lo que ya ha pasado.
 - Se pueden quitar en el selector de estilo. No hay destellos.
+
+### Voz
+
+- Cada móvil dice el número con la voz del sistema, sin archivos de audio ni servidor.
+- Si no se ha tocado el ajuste, solo suena el del anfitrión, para que no se pisen varios en la misma mesa.
+- Al entrar en una sala empezada no se canta lo que ya salió.
 
 ### Datos de una sala
 

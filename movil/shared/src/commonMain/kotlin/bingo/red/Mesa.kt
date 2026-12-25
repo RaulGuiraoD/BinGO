@@ -32,7 +32,10 @@ data class EstadoMesa(
     val aviso: String? = null,
     val estilo: String = "",
     val animaciones: Boolean = true,
+    val sonidoElegido: Boolean? = null,
 ) {
+    /** Si no se ha elegido, solo suena el móvil del anfitrión: varios a la vez en la misma mesa se pisarían. */
+    val sonido: Boolean get() = sonidoElegido ?: soyAnfitrion
     val soyAnfitrion: Boolean get() = sala != null && sala.anfitrion == miId
     val yo: Jugador? get() = sala?.jugador(miId)
 }
@@ -51,7 +54,10 @@ class Mesa(
     private val servidor = Servidor(direccion, transporte, identidad)
 
     private val _estado = MutableStateFlow(
-        EstadoMesa(nombre = guardado.nombre, codigo = guardado.sala, estilo = guardado.estilo, animaciones = guardado.animaciones),
+        EstadoMesa(
+            nombre = guardado.nombre, codigo = guardado.sala,
+            estilo = guardado.estilo, animaciones = guardado.animaciones, sonidoElegido = guardado.sonido,
+        ),
     )
     val estado: StateFlow<EstadoMesa> = _estado.asStateFlow()
 
@@ -290,6 +296,11 @@ class Mesa(
     fun cambiarAspecto(estilo: String, animaciones: Boolean) {
         guardar { copy(estilo = estilo, animaciones = animaciones) }
         _estado.update { it.copy(estilo = estilo, animaciones = animaciones) }
+    }
+
+    fun cambiarSonido(sonido: Boolean) {
+        guardar { copy(sonido = sonido) }
+        _estado.update { it.copy(sonidoElegido = sonido) }
     }
 
     fun avisoVisto() = _estado.update { it.copy(aviso = null) }
