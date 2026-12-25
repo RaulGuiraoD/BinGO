@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instalar BinGO</title>
+    <meta name="description" content="Cómo instalar BinGO, el bingo de la familia.">
+    <meta property="og:title" content="BinGO, el bingo de la familia">
+    <meta property="og:description" content="Gratis y sin registro. Toca para instalarlo y unirte a la partida.">
+    <meta property="og:image" content="https://raulguiraod.github.io/BinGO/icono-512.png">
+    <meta name="theme-color" content="#0b4f4a">
+    <link rel="icon" href="icono-192.png">
+    <style>
+        :root { --fondo: #0b4f4a; --rojo: #c8321f; --texto: #14302e; --suave: #55706d; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--fondo); color: var(--texto); font: 18px/1.5 system-ui, sans-serif; }
+        main { max-width: 560px; margin: 0 auto; padding: 24px 20px 48px; }
+        header, #otro { text-align: center; color: #fff; }
+        h1 { margin: 8px 0 4px; font-size: 2.2rem; }
+        h2 { margin: 0 0 12px; font-size: 1.3rem; }
+        p { margin: 0 0 12px; }
+        section { background: #fff; border-radius: 16px; padding: 24px; margin-top: 20px; }
+        section .suave { color: var(--suave); font-size: 1rem; }
+        ol { margin: 0; padding-left: 1.4em; }
+        li { margin-bottom: 12px; padding-left: 4px; }
+        a { color: var(--rojo); }
+        #otro a { color: #fff; }
+        .boton { display: block; margin: 0 0 20px; padding: 16px; border-radius: 16px; background: var(--rojo); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+        .secundario { margin: 0; background: #fff; color: var(--texto); border: 2px solid var(--texto); }
+        a:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+        body[data-movil="android"] #iphone, body[data-movil="iphone"] #android { display: none; }
+        #otro { display: none; margin-top: 20px; }
+        body[data-movil] #otro { display: block; }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <img src="icono-192.png" width="120" height="120" alt="">
+        <h1>BinGO</h1>
+        <p>El bingo de la familia. Gratis, sin registro y sin anuncios.</p>
+    </header>
+
+    <section id="android">
+        <h2>En un móvil Android</h2>
+        <a class="boton" href="https://github.com/RaulGuiraoD/BinGO/releases/latest/download/BinGO.apk">Descargar BinGO</a>
+        <ol>
+            <li>Toca <b>Descargar BinGO</b>. Si el móvil avisa de que el archivo puede ser dañino, elige <b>Descargar igualmente</b>: lo dice de cualquier app que no viene de Google Play.</li>
+            <li>Abre el archivo descargado.</li>
+            <li>Si te pide permiso para instalar apps desconocidas, entra en <b>Ajustes</b>, actívalo para tu navegador y vuelve atrás.</li>
+            <li>Toca <b>Instalar</b>.</li>
+        </ol>
+        <p class="suave">Para Android 8 o posterior.</p>
+    </section>
+
+    <section id="iphone">
+        <h2>En un iPhone</h2>
+        <ol>
+            <li>Abre esta página en <b>Safari</b> y entra en <a href="./">BinGO</a>.</li>
+            <li>Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li>
+            <li>Baja y elige <b>Añadir a pantalla de inicio</b>.</li>
+        </ol>
+        <p class="suave">Para iOS 18.2 o posterior.</p>
+    </section>
+
+    <p id="otro"><a href="#iphone">¿Tienes otro tipo de móvil?</a></p>
+
+    <section>
+        <h2>¿No quieres instalar nada?</h2>
+        <p>También puedes jugar desde el navegador.</p>
+        <a class="boton secundario" href="./">Jugar ahora</a>
+    </section>
+
+    <section>
+        <h2>Cómo unirte</h2>
+        <p>Escribe tu nombre y el código que te ha enviado el anfitrión. Saca tu cartón de papel o elige uno en la app.</p>
+        <p class="suave">Solo se guardan tu nombre y la partida, y se borran cuando el anfitrión cierra la sala.</p>
+    </section>
+</main>
+<script src="instalar.js"></script>
+</body>
+</html>
